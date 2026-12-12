@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main, cpanel.yml]
+  pull_request:
+    branches: [main, cpanel.yml]
+  workflow_dispatch:
+
+jobs:
+  validate-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate package manifest
+        run: |
+          node -e '
+            const pkg = require("./package.json");
+            const required = {
+              name: pkg.name,
+              version: pkg.version,
+              "scripts.start": pkg.scripts?.start,
+              "scripts.build": pkg.scripts?.build,
+            };
+            const missing = Object.entries(required)
+              .filter(([, value]) => typeof value !== "string" || value.trim() === "")
+              .map(([field]) => field);
+            if (missing.length) {
+              console.error(`package.json missing non-empty fields: ${missing.join(", ")}`);
+              process.exit(1);
+            }
+            console.log("package.json manifest validation passed");
+          '
+          npm run build

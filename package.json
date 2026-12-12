@@ -1,0 +1,8 @@
+{
+  "name": "efmagic",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node app.js",
+    "build": "echo build"
+  }
+}
